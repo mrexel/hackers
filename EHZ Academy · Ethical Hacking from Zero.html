@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EHZ Academy · Ethical Hacking from Zero</title>
+<meta name="claude:search" content="A gamified online academy for learning ethical hacking (white hat penetration testing). Students log in with an ID and password, unlock seven modules one by one by passing quizzes, earn coins and spend them in a shop on themes, avatars and quiz hints. Dark cyber look with falling code, like a mini TryHackMe.">
+<style>
+:root{--a:#19e68c;--bg:#eef2f6;--card:rgba(255,255,255,.84);--text:#10151c;--muted:#566070;--line:rgba(16,21,28,.12);--bad:#c23b3b;--rain:.16;--sh:0 8px 30px rgba(20,30,50,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070a0f;--card:rgba(17,22,30,.8);--text:#e9eef5;--muted:#93a0b3;--line:rgba(255,255,255,.09);--bad:#ff7a7a;--rain:.34;--sh:0 10px 40px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#070a0f;--card:rgba(17,22,30,.8);--text:#e9eef5;--muted:#93a0b3;--line:rgba(255,255,255,.09);--bad:#ff7a7a;--rain:.34;--sh:0 10px 40px rgba(0,0,0,.5)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 520px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),radial-gradient(700px 420px at -5% 35%,color-mix(in srgb,var(--a) 10%,transparent),transparent),var(--bg)}
+#rain{position:fixed;inset:0;z-index:0;opacity:var(--rain);pointer-events:none}
+#auth,#app{position:relative;z-index:1}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.glass{border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(14px);box-shadow:var(--sh)}
+.box{width:min(420px,100%);padding:32px 28px;box-shadow:var(--sh),0 0 70px color-mix(in srgb,var(--a) 16%,transparent)}
+.logo{font-size:46px;filter:drop-shadow(0 0 16px var(--a))}
+.box h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15}
+.mut,.box p,small{color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin:18px 0 6px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:8px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--a);color:#04110b}
+label{display:block;margin-top:14px;font-size:.85rem;color:var(--muted)}
+input{width:100%;margin-top:5px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--a);outline-offset:1px}
+.msg{min-height:1.4em;color:var(--bad);font-size:.9rem;margin-top:10px}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:700;color:#04110b;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 65%,#fff));box-shadow:0 0 22px color-mix(in srgb,var(--a) 35%,transparent);transition:transform .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.big{width:100%;margin-top:4px}.btn.sm{padding:7px 12px;font-size:.85rem}
+.top{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);backdrop-filter:blur(10px);font-weight:600}
+.ic{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:6px 12px;font:inherit}
+.hero{max-width:1100px;margin:0 20px 16px;padding:22px 24px;display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media(min-width:1140px){.hero{margin:0 auto 16px}}
+.hero h2{margin:2px 0 0;font-size:clamp(1.4rem,3.5vw,2rem)}
+.hero .rk{color:var(--a);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.xp{min-width:min(280px,100%)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 55%,#fff));box-shadow:0 0 14px var(--a);transition:width .6s}
+.tabs{max-width:1100px;margin:0 auto 14px;padding:0 20px;display:flex;gap:8px}
+.tabs button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:9px 18px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--a);color:#04110b;border-color:var(--a);box-shadow:0 0 20px color-mix(in srgb,var(--a) 40%,transparent)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 48px}
+.wrap{display:grid;grid-template-columns:270px 1fr;gap:18px}
+nav{display:flex;flex-direction:column;gap:8px;align-self:start}
+nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);backdrop-filter:blur(10px);transition:.2s}
+nav button:hover:not(.lock){border-color:var(--a);transform:translateX(3px)}
+nav button.on{border-color:var(--a);box-shadow:0 0 22px color-mix(in srgb,var(--a) 28%,transparent)}
+nav button.lock{opacity:.5;cursor:not-allowed}
+nav small{display:block;line-height:1.2}
+.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line)}
+nav .done .n{background:var(--a);color:#04110b}
+main{padding:26px;min-width:0}
+main h2{margin:2px 0 10px;font-size:1.7rem}main h3{margin:20px 0 6px}
+code{padding:1px 7px;border-radius:6px;background:var(--line);font-size:.9em}
+.lab,.warn{padding:13px 15px;border-radius:14px;margin:16px 0}
+.lab{border:1px dashed var(--a);background:color-mix(in srgb,var(--a) 9%,transparent)}
+.warn{border:1px solid var(--bad)}
+.quiz{margin-top:22px;padding:6px 18px 18px;border:1px solid var(--line);border-radius:16px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--a)}
+.opt.ok{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,transparent)}
+.opt.no{border-color:var(--bad);animation:sh .3s}
+.opt.gone{display:none}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.5em;color:var(--muted);margin:4px 0 8px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#vs h2{margin-bottom:0}#vs h3{margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.item{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.item.eq{border-color:var(--a);box-shadow:0 0 22px color-mix(in srgb,var(--a) 30%,transparent)}
+.item button{margin-top:auto}
+.em{font-size:38px;line-height:1.1}
+.sw{width:38px;height:38px;border-radius:50%;box-shadow:0 0 16px currentColor}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;z-index:9;padding:12px 18px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.fx{position:fixed;top:-30px;z-index:9;font-size:26px;pointer-events:none;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding-bottom:6px}nav button{flex:none;min-width:190px}main{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.steps{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border:1px solid var(--line);border-radius:99px;font-weight:600;color:var(--muted)}
+.steps button b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--text);font-size:.8rem}
+.steps button.on{color:var(--text);border-color:var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 30%,transparent)}
+.steps button.on b{background:var(--a);color:#04110b}
+.steps i{flex:none;width:44px;height:2px;background:var(--line)}
+.mh{display:flex;gap:16px;align-items:center;margin-bottom:10px}.mh h2{margin:0}
+.mi{flex:none;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid var(--a);box-shadow:0 0 30px color-mix(in srgb,var(--a) 30%,transparent)}
+.lesson ul{list-style:none;padding:0}
+.lesson li{position:relative;padding:10px 14px 10px 38px;margin:8px 0;border:1px solid var(--line);border-radius:12px}
+.lesson li::before{content:"▸";position:absolute;left:15px;color:var(--a);font-weight:800}
+.note{margin:14px 0 0;font-size:.9rem}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:8px}.dot{width:36px;height:8px;border-radius:99px;background:var(--line)}
+.dot.ok{background:var(--a);box-shadow:0 0 10px var(--a)}.dot.on{background:var(--a);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pill{padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.qq{font-size:1.5rem;line-height:1.35;margin:26px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;margin:0;padding:14px}
+.opt.gone{display:none}.opt.no{opacity:.65;cursor:not-allowed}
+.ltr{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--line)}
+.opt.ok .ltr{background:var(--a);color:#04110b}.opt.no .ltr{background:var(--bad);color:#fff}
+.res{text-align:center;padding:6px 0}.res h2{margin:6px 0}
+.trophy{font-size:78px;filter:drop-shadow(0 0 26px var(--a));animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stats div{padding:14px 8px;border:1px solid var(--line);border-radius:14px}
+.stats b{display:block;font-size:1.7rem;line-height:1.2}.stats .l b{color:var(--bad)}
+.chip.loss{animation:loss .6s}.chip.gain{animation:gain .7s}
+@keyframes loss{20%{transform:translateX(-6px);border-color:var(--bad)}60%{transform:translateX(6px);border-color:var(--bad)}}
+@keyframes gain{40%{transform:scale(1.18);box-shadow:0 0 26px var(--a)}}
+.lossfx{position:fixed;z-index:9;font-weight:800;color:var(--bad);pointer-events:none;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-38px);opacity:0}}
+.subs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.subs button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:9px 18px;font:inherit;font-weight:600}
+.subs button.on{border-color:var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 35%,transparent)}
+.shopg{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:28px;padding:24px;align-items:start}
+.wheel{position:relative;width:100%;aspect-ratio:1;max-width:430px;margin:0 auto 16px}
+.wr{position:absolute;inset:0;transition:transform 4.6s cubic-bezier(.12,.72,.08,1)}
+.wr svg,.rim{position:absolute;inset:0;width:100%;height:100%}.rim{pointer-events:none}
+.lt0,.lt1{fill:#fff3a8;filter:drop-shadow(0 0 4px #ffd24a)}.lt0{animation:bl 1s infinite}.lt1{animation:bl 1s .5s infinite}
+.spinning .lt0,.spinning .lt1{animation-duration:.25s}
+@keyframes bl{50%{opacity:.2}}
+.odds{display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:center;margin:12px 0 4px;font-size:.82rem;font-weight:700}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:10px 0}
+.cell{aspect-ratio:1;display:grid;place-items:center;font-size:28px;border:2px solid var(--rc);border-radius:14px;background:transparent;color:var(--text);cursor:pointer;padding:0}
+.cell.lk{opacity:.4;filter:grayscale(1)}.cell.eq{box-shadow:0 0 16px var(--rc);background:color-mix(in srgb,var(--rc) 20%,transparent)}
+.cell .sw{width:28px;height:28px}
+.bn{font-size:3rem;font-weight:800;line-height:1.2}.sw.big{width:84px;height:84px;display:inline-block}
+#pz{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.65);padding:20px}
+.pzc{padding:28px;text-align:center;max-width:380px;width:100%;border-color:var(--rc);box-shadow:0 0 70px var(--rc);animation:pop .4s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.rar{color:var(--rc);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.pzi{font-size:84px;line-height:1.3;filter:drop-shadow(0 0 22px var(--rc))}
+.rep,.lockr{padding:28px;text-align:center}.rep h2{margin:4px 0}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:18px 0;text-align:left}
+.sc{padding:14px;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
+.sc span{font-size:24px}.sc b{font-size:1.8rem;line-height:1.2}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;margin:6px 0;text-align:left}
+@media(max-width:800px){.shopg{grid-template-columns:1fr;padding:16px}}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;white-space:nowrap}
+nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+select,textarea{width:100%;margin-top:5px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit}
+select option{background:var(--bg);color:var(--text)}textarea{resize:vertical}
+.pg{max-width:1100px;margin:0 auto;padding:0 20px 48px}.pad{padding:22px}.sec{margin:30px 0 4px}
+.homeg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fire,.cont{padding:22px}.fire{display:flex;gap:18px;align-items:center}.cont h3{margin:4px 0 10px}
+.flame{font-size:78px;line-height:1;animation:fl 1.3s ease-in-out infinite;filter:drop-shadow(0 0 22px #ff8a1f)}
+@keyframes fl{50%{transform:scale(1.12) rotate(-5deg)}}
+.fn{font-size:1.8rem;font-weight:800}
+.wk{display:flex;gap:8px;margin-top:10px}
+.wd{display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--muted);gap:3px}
+.wd i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:15px}
+.wd.on i{background:color-mix(in srgb,#ff8a1f 30%,transparent);box-shadow:0 0 12px #ff8a1f88}.wd.td{color:var(--text);font-weight:700}
+.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:12px}
+.wc{padding:20px;text-align:center;cursor:pointer;transition:.25s}
+.wc:hover,.wc:focus{transform:translateY(-6px);border-color:var(--a);box-shadow:0 0 44px color-mix(in srgb,var(--a) 35%,transparent);outline:none}
+.wc .wheel{max-width:270px;margin:0 auto 12px}.wc h3{margin:6px 0 2px;font-size:1.3rem}
+.mw{animation:rot 18s linear infinite;transition:none}.wc:hover .mw{animation-duration:5s}
+@keyframes rot{to{transform:rotate(360deg)}}
+#md{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(0,0,0,.65);padding:16px;overflow:auto}
+.mdc{width:min(940px,100%);padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.mdh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.mdh h2{margin:0}
+#md .shopg{padding:0}
+.lr.me{border-color:var(--a);box-shadow:0 0 14px color-mix(in srgb,var(--a) 30%,transparent)}
+.bkg{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.tcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tc{cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 12px;font:inherit}
+.tc.on{background:var(--a);color:#04110b;border-color:var(--a);font-weight:700}
+.bk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.bk p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.tut{display:flex;flex-direction:column;gap:12px}.th{display:flex;gap:14px;align-items:center}.th h2{margin:0}
+.tav{font-size:38px;width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 15%,transparent);border:1px solid var(--a);box-shadow:0 0 26px color-mix(in srgb,var(--a) 30%,transparent)}
+.chat{height:min(52vh,460px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.bb{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.bb.a{align-self:flex-start;background:color-mix(in srgb,var(--a) 12%,transparent);border:1px solid var(--line)}
+.bb.u{align-self:flex-end;background:var(--a);color:#04110b}
+.qp{display:flex;gap:8px;flex-wrap:wrap}.qp button{cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:6px 12px;font:inherit;font-size:.85rem}.qp button:hover{border-color:var(--a)}
+.tin{display:flex;gap:8px}.tin input{margin:0}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px}
+.gc{padding:22px;text-align:center;cursor:pointer;transition:.2s}.gc:hover{transform:translateY(-5px);border-color:var(--a)}
+.gi{font-size:58px;animation:bob 2.4s ease-in-out infinite}
+.msgc{padding:20px;margin:14px 0;border:1px solid var(--line);border-radius:16px;font-size:1.1rem}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;max-width:420px}
+.mc{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--a) 10%,transparent);color:var(--text);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.mc.up{background:var(--card);border-color:var(--a)}.mc.ok{background:color-mix(in srgb,var(--a) 28%,transparent)}
+.cipher{font:800 2rem/1.2 ui-monospace,monospace;letter-spacing:.15em;margin:16px 0;color:var(--a);word-break:break-all}
+.cert{overflow-x:auto}.cert svg{width:100%;height:auto;max-width:800px;border-radius:12px}
+@media(max-width:800px){.homeg,.bkg{grid-template-columns:1fr}nav{position:static;max-height:none}}
+.top .tl{display:flex;gap:12px;align-items:center}.br{white-space:nowrap}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);font-size:20px;cursor:pointer;padding:0;color:var(--text)}
+.rb.on,.ic.on{border-color:var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 40%,transparent)}
+.pf{cursor:pointer;color:var(--text);font:inherit;font-weight:600}.pf:hover{border-color:var(--a)}
+.pg,.wrap{padding-bottom:110px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:66px;height:66px;border-radius:50%;border:2px solid var(--a);background:var(--card);backdrop-filter:blur(10px);font-size:32px;cursor:pointer;z-index:11;padding:0;box-shadow:0 0 30px color-mix(in srgb,var(--a) 45%,transparent);animation:fab 2.6s ease-in-out infinite}
+@keyframes fab{50%{transform:translateY(-5px);box-shadow:0 0 46px color-mix(in srgb,var(--a) 75%,transparent)}}
+.tp{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 36px));max-height:calc(100vh - 130px);z-index:12;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tp .chat{height:min(44vh,360px)}
+.tph{display:flex;gap:12px;align-items:center}.tph>div{flex:1}.tav.sm{width:44px;height:44px;font-size:24px;border-radius:14px}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:12px 0}
+.nw{padding:18px;display:flex;flex-direction:column;gap:6px}.nw h3{margin:2px 0}.nw p{margin:0;color:var(--muted)}
+.nt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tg{padding:3px 10px;border-radius:99px;border:1px solid var(--a);font-size:.8rem;font-weight:700}
+.nf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.nf a{color:var(--text);font-size:.85rem}
+.lbl{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto 10px}
+.lbi{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+.lbi.me{border-color:var(--a);box-shadow:0 0 16px color-mix(in srgb,var(--a) 30%,transparent)}
+.lbn{flex:none;width:40px;text-align:center;font-size:1.6rem;font-weight:800}
+.lbm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.lbm small{color:var(--muted)}
+.lbx{flex:none;text-align:right;font-size:1.4rem;font-weight:800;line-height:1}.lbx small{display:block;font-size:.7rem;color:var(--muted)}
+.pfh{display:flex;gap:18px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.pav{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:52px;border:3px solid var(--a);box-shadow:0 0 34px color-mix(in srgb,var(--a) 45%,transparent);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.pfi{flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px}.pfi h2{margin:0}
+.rk2{color:var(--a);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem}
+#md h3{margin:20px 0 6px}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.bd{padding:12px 8px;border:1px solid var(--a);border-radius:14px;text-align:center;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--a) 8%,transparent)}
+.bd span{font-size:30px}.bd.lk{border-color:var(--line);background:transparent;opacity:.4;filter:grayscale(1)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<section id="auth"><div class="box glass">
+<div class="logo">🛡️</div><h1>EHZ Academy</h1>
+<p>Ethical Hacking from Zero. Log in to continue your white hat journey.</p>
+<div class="seg"><button id="tl" class="on">Log in</button><button id="tr">Create account</button></div>
+<label>Student ID<input id="uid" autocomplete="username" maxlength="24" placeholder="e.g. alex_01"></label>
+<label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="at least 6 characters"></label>
+<div class="msg" id="msg"></div>
+<button class="btn big" id="go">Log in</button>
+<p><small>New accounts get 🪙 20 coins and a free hint. Accounts are stored in this browser only.</small></p>
+</div></section>
+
+<div id="app" hidden>
+<header class="top"><div class="tl"><button class="rb on" data-v="h" title="Home">🏠</button><b class="br">🛡️ EHZ Academy</b></div><div class="chips"><span class="chip" title="Daily streak">🔥 <b id="sk">0</b></span><span class="chip">🪙 <b id="coins">0</b></span><button class="chip pf" id="pf" title="My profile"><span id="av"></span> <span id="who"></span></button><button class="ic" id="th" title="Light or dark">◐</button><button class="ic" id="lo">Log out</button><button class="ic" data-v="b" title="Extra sessions">📅 Sessions</button></div></header>
+<section class="hero glass"><div><div class="rk" id="rank"></div><h2 id="hello"></h2></div><div class="xp"><div class="bar"><i id="pb"></i></div><small id="pt"></small></div></section>
+<div class="tabs"><button data-v="c">📚 Course</button><button data-v="g">🎮 Games &amp; Wheels</button><button data-v="r">📊 Results</button></div>
+<div id="vh" class="pg"></div><div class="wrap" id="vc" hidden><nav id="nav"></nav><main class="glass" id="main"></main></div>
+<div id="vg" class="pg" hidden></div><div id="vb" class="pg" hidden></div><div id="vr" class="pg" hidden></div><div id="md" hidden></div><div id="pz" hidden></div><button class="fab" id="fab" title="AI Tutor">🤖</button><div class="tp glass" id="tp" hidden></div>
+</div>
+<div id="toast"></div>
+
+<script>
+var M=[
+{t:"Foundations",b:`<p>Ethical (white hat) hackers find weaknesses <b>with written permission</b> so they can be fixed. Black hats attack for harm or profit. Grey hats act without permission, which is still illegal.</p><h3>Key points</h3><ul><li>Written authorization and a clear scope before any test</li><li>Responsible disclosure: report privately and give time to fix</li><li>Careers: pentester, SOC analyst, red team, bug bounty hunter</li></ul><div class="warn"><b>Golden rule:</b> never test a system you do not own or have explicit written permission to test.</div><div class="lab"><b>Lab task:</b> write a one-page “rules of engagement” template: client, scope, dates, allowed methods, contact person.</div>`,q:["What must you have before testing any system?","Written authorization and a defined scope","A fast computer","A VPN"],a:0},
+{t:"Technical basics",b:`<p>You cannot break or protect what you do not understand. Start with how computers talk to each other.</p><h3>Key points</h3><ul><li>Networking: IP, TCP vs UDP, DNS, HTTP/HTTPS, ports (22 SSH, 80 HTTP, 443 HTTPS)</li><li>Linux basics: <code>ls</code> <code>cd</code> <code>grep</code> <code>chmod</code> <code>ssh</code></li><li>Python and Bash to automate small tasks</li></ul><div class="lab"><b>Lab task:</b> use <code>ping</code>, <code>nslookup</code> and <code>traceroute</code> on a domain you own and note what each shows.</div>`,q:["Which port is normally used by HTTPS?","80","443","22"],a:1},
+{t:"Lab setup",b:`<p>Practice only in an isolated lab so you never touch real systems by accident.</p><h3>Key points</h3><ul><li>Install VirtualBox or VMware</li><li>Add Kali Linux as your toolbox</li><li>Add vulnerable targets: DVWA, Metasploitable, OWASP Juice Shop</li><li>Use a host-only or internal network</li><li>Extra practice: TryHackMe, Hack The Box</li></ul><div class="lab"><b>Lab task:</b> build the lab, snapshot each VM, and check the machines reach each other but not your home network.</div>`,q:["Why use a host-only or internal lab network?","It is faster","It keeps practice traffic away from real systems","It hides you from your ISP"],a:1},
+{t:"Pentest methodology",b:`<p>Professionals follow a repeatable process instead of random clicking.</p><h3>The phases</h3><ul><li><b>Reconnaissance:</b> gather public information (OSINT)</li><li><b>Scanning and enumeration:</b> find hosts, ports and services with <code>nmap</code></li><li><b>Vulnerability assessment:</b> match services to known weaknesses</li><li><b>Exploitation:</b> prove the risk, only inside scope</li><li><b>Reporting:</b> the most valuable deliverable</li></ul><div class="lab"><b>Lab task:</b> run <code>nmap -sV</code> on your Metasploitable VM and list every service and version.</div>`,q:["What is the most important deliverable of a pentest?","The exploit code","The report with findings and fixes","The scan output"],a:1},
+{t:"Web app security",b:`<p>Most real-world breaches start at a web application. The OWASP Top 10 is the standard list of risks.</p><h3>Key points</h3><ul><li>Injection (SQL injection) and cross-site scripting (XSS)</li><li>Broken authentication and access control</li><li>Security misconfiguration and vulnerable components</li><li>Burp Suite lets you inspect and modify your own requests</li></ul><div class="lab"><b>Lab task:</b> in DVWA on “low” security, find and explain one XSS issue, then switch to “high” and see how the code defends against it.</div>`,q:["What does the OWASP Top 10 describe?","The 10 best hacking tools","The most critical web application security risks","The 10 fastest servers"],a:1},
+{t:"Defense and reporting",b:`<p>A finding is only useful if the client can understand and fix it.</p><h3>Key points</h3><ul><li>Hardening: patching, least privilege, strong passwords, MFA</li><li>Monitoring and logging, so attacks get detected</li><li>Report: summary, scope, findings, severity, evidence, fixes</li><li>Explain business impact in plain language</li></ul><div class="lab"><b>Lab task:</b> write a one-page report on one lab finding with severity, evidence and a recommended fix.</div>`,q:["Which report section helps non-technical managers most?","Raw tool output","Executive summary","Port list"],a:2},
+{t:"Careers and certifications",b:`<p>Build proof of skill, not just knowledge.</p><h3>Key points</h3><ul><li>Certifications: CompTIA Security+, eJPT, CEH, then OSCP</li><li>Practice: CTF competitions, TryHackMe, Hack The Box</li><li>Bug bounty (HackerOne, Bugcrowd): always inside program rules</li><li>Portfolio: lab write-ups, a blog, a GitHub profile</li></ul><div class="lab"><b>Lab task:</b> publish one write-up of a solved practice room and pick the date of your first certification exam.</div>`,q:["Bug bounty testing is legal when you…","Pick any company you like","Follow the program’s published rules and scope","Use only free tools"],a:1}
+];
+function L(p,a,l){return "<p>"+p+"</p><h3>Key points</h3><ul>"+a.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul><div class="lab"><b>Lab task:</b> '+l+"</div>"}
+var NM=[
+{t:"Linux for hackers",b:L("Most security tools run on Linux, so you must feel at home in the terminal.",["Files and folders: <code>pwd</code>, <code>ls -la</code>, <code>cat</code>, <code>find</code>","Permissions: <code>chmod</code> and <code>chown</code> for owner, group and others","Work as a normal user and use <code>sudo</code> only when needed","Processes and services: <code>ps</code>, <code>top</code>, <code>systemctl</code>"],"In your Kali VM create a file, remove its execute permission for others, and prove it with <code>ls -l</code>.")},
+{t:"Bash and Python scripting",b:L("Scripts turn boring repeated work into one command.",["Bash loops and pipes, for example <code>for f in *.log; do grep ERROR $f; done</code>","Python basics: variables, loops, functions, reading files","Automate simple checks such as “is this port open on my lab host?”","Comment your code and test it in the lab before using it anywhere else"],"Write a Python script that reads a text file of lab IP addresses and prints the <code>ping</code> result for each one.")},
+{t:"Network scanning in depth",b:L("Scanning shows what a system exposes. More detail means more noise, so stay authorized.",["TCP connect scan <code>-sT</code> versus SYN scan <code>-sS</code>","Version and OS detection: <code>-sV</code> and <code>-O</code>","Scan a range such as <code>192.168.56.0/24</code> (lab network only)","Results are open, closed or filtered; save them with <code>-oN</code>"],"Scan your whole lab network, save the output, and build a table of hosts, ports and services.")},
+{t:"OSINT and footprinting",b:L("Open-source intelligence uses public information. Defenders use it to see what attackers could learn.",["Sources: company websites, job posts, DNS records, public code repositories","Tools: <code>whois</code>, <code>nslookup</code>, search operators, Shodan for exposed services","Stay legal: only public data and only inside the agreed scope","Output: technical facts such as domains and technologies"],"Pick your own website or a practice domain and list five technical facts anyone can learn from public sources.")},
+{t:"Passwords and authentication",b:L("Passwords are still the most common weak point.",["Systems store a salted hash, never the plain password","Long unique passphrases beat short complex ones","Use a password manager and turn on MFA everywhere","Crack hashes with tools like <code>hashcat</code> only if they come from your own lab"],"Create three lab accounts with weak, medium and strong passwords and compare how long a lab cracking test takes.")},
+{t:"Cryptography basics",b:L("Cryptography protects secrets in transit and at rest.",["Symmetric (AES): one shared key, very fast","Asymmetric (RSA, ECC): a public and private key pair for key exchange and signatures","Hashes (SHA-256): one-way fingerprints that prove integrity","TLS combines them to secure HTTPS"],"Use <code>openssl</code> or <code>sha256sum</code> on a file, change one character, and compare both hashes.")},
+{t:"Social engineering and phishing",b:L("Attackers often trick people instead of breaking systems.",["Phishing (email), vishing (phone) and smishing (SMS)","Red flags: urgency, fear, free rewards, odd sender, mismatched links","Defences: verify through an official channel, MFA, a report button","Training campaigns need written approval and must never harm people"],"Write a one-page checklist that helps a non-technical colleague spot a phishing email.")},
+{t:"Wireless and network defense",b:L("Network design decides how far an attacker can go after one mistake.",["Use WPA3, or WPA2 with a long passphrase, and turn off WPS","Keep guest Wi-Fi separate from staff devices (segmentation, VLANs)","Rogue access points and evil twins imitate real Wi-Fi to trick people","Firewalls, VPNs and least-privilege rules reduce exposure"],"Draw a small-office network with separate zones for staff, guests and servers.")},
+{t:"Malware basics and defense",b:L("Malware is software built to harm. Understanding it helps you stop it.",["Types: virus, worm, trojan, ransomware, spyware","Delivery: phishing attachments, fake downloads, unpatched systems","Defence: updates, EDR or antivirus, offline backups, blocking unknown macros","Analyze suspicious files only in an isolated sandbox VM with no real data"],"List five ways ransomware can enter a company and one control that blocks each way.")},
+{t:"Vulnerability management",b:L("Finding bugs is half the job. Fixing them in the right order is the other half.",["CVE is a public ID for a known flaw; CVSS is a 0 to 10 severity score","Prioritize by severity, exposure and business impact","Cycle: discover, assess, fix or mitigate, verify, repeat","Scanners like OpenVAS help, with authorization only"],"Take five findings from your lab scan and sort them into fix now, fix soon and accept, with a reason for each.")},
+{t:"API and cloud security",b:L("Modern apps run on APIs and cloud services, with their own risks.",["API risks: broken object-level access, missing authentication, too much data returned","Never hard-code API keys; use a secrets manager","Shared responsibility: the provider secures the platform, you secure your settings and data","Common mistakes: public storage buckets and over-permissive roles"],"Review a sample API description and list which endpoints need login and which roles may call them.")},
+{t:"Incident response and forensics",b:L("When something goes wrong, calm and order matter more than speed.",["Phases: prepare, detect, contain, eradicate, recover, lessons learned","Preserve evidence: keep original disks and logs untouched and work on copies","Keep a timeline of who did what and when","Communicate clearly with management and affected people"],"Write a one-page response plan with contacts and the first five steps for a suspected malware infection.")},
+{t:"Logging, SIEM and detection",b:L("You cannot defend what you cannot see.",["Collect logs from servers, firewalls, endpoints and applications","A SIEM correlates them and raises alerts (for example Wazuh, Elastic, Splunk)","Look for patterns: many failed logins, new admin accounts, odd outbound traffic","Tune alerts to cut false alarms"],"Search your Linux auth log with <code>grep</code> and count the failed login attempts in your lab.")},
+{t:"Capstone: a full authorized test",b:L("Bring everything together in a complete, authorized test of your lab.",["Agree the scope and rules of engagement in writing","Recon, scanning, vulnerability assessment, controlled exploitation","Record evidence and timestamps as you go","Deliver an executive summary, technical findings and fixes"],"Run a complete test of your lab network and write a professional report with at least five findings.")}
+];
+M=M.slice(0,6).concat(NM,[M[6]]);
+var NQ=[
+[["Which command changes file permissions?","chmod","ping","grep",0],["What does the command grep do?","Deletes files","Searches text for a pattern","Shows your IP address",1],["Why work as a normal user instead of root?","Root is slower","Root cannot use the internet","A mistake or attack does far less damage",2]],
+[["Why do security people script tasks?","To repeat work fast and without mistakes","To make systems slower","To avoid learning networking",0],["Which language is very popular for security scripts?","HTML only","Python","CSS only",1],["What comes first before running a script that scans something?","Delete the logs","Run it on every network you find","Check you have permission and test in your lab",2]],
+[["What does a port scan find?","Open ports and services on a host","Passwords","The owner’s name",0],["Which Nmap option detects service versions?","-quiet","-sV","-help",1],["Scanning networks you do not own is…","Required by law","Always fine","Possibly illegal without permission",2]],
+[["What does OSINT mean?","Open-source intelligence","Operating system internal tools","Online secure internet",0],["Which is a legal OSINT source?","A stolen database","A company’s public website and job posts","Someone’s private messages",1],["Why does OSINT matter for defenders?","It shows what attackers can learn about you","It deletes data","It speeds up Wi-Fi",0]],
+[["What is a salt in password storage?","Random data added before hashing","A secret admin key","A password hint",0],["Which is the strongest password habit?","Reuse one good password","A unique long passphrase per site in a password manager","Write it on the monitor",1],["Password cracking in training is allowed on…","Any leaked list you find","Your neighbour’s Wi-Fi","Hashes from your own lab",2]],
+[["Which encryption uses the SAME key to lock and unlock?","Symmetric encryption","Asymmetric encryption","A hash",0],["Can a good hash be turned back into the original data?","Yes, easily","No, it is one-way","Only on weekends",1],["What protects web traffic in HTTPS?","Ping","FTP","TLS",2]],
+[["What is phishing?","Tricking people into giving data or clicking bad links","A network cable fault","A type of firewall",0],["What should you do with an urgent email asking for your password?","Reply quickly","Do not click; verify through an official channel","Forward it to friends",1],["Which is the best defence against social engineering?","Awareness training and MFA","A bigger monitor","Disabling updates",0]],
+[["Which Wi-Fi security is best today?","WEP","WPA3 (or WPA2 with a strong passphrase)","An open network",1],["What does network segmentation do?","Splits a network so a breach spreads less","Makes Wi-Fi louder","Deletes malware",0],["What is a rogue access point?","A fast router","A VPN server","An unauthorized Wi-Fi device pretending to be real",2]],
+[["What is ransomware?","Malware that encrypts files and demands payment","A free antivirus","A type of VPN",0],["Where should suspicious files be analyzed?","On your work laptop","In an isolated sandbox VM","On a friend’s phone",1],["Which habit prevents most infections?","Turning off the firewall","Using one password everywhere","Updating software and not opening unknown attachments",2]],
+[["What is a CVE?","A public ID for a known vulnerability","A type of virus","A Wi-Fi standard",0],["What does CVSS give you?","A password list","A severity score for a vulnerability","A server price",1],["What comes after finding a vulnerability?","Ignore it","Post it online","Prioritize, fix or mitigate, then verify",2]],
+[["What is a common API risk?","Broken access control on endpoints","Too many colors","A slow monitor",0],["In the cloud shared responsibility model, who secures your data and settings?","Only the provider","You, the customer, do your part","Nobody",1],["Where should API keys be stored?","Public GitHub repo","A chat message","A secrets manager or environment variables",2]],
+[["What is the first goal in incident response?","Contain the damage","Delete all logs","Blame someone",0],["Why preserve evidence in forensics?","To fill disk space","So findings are reliable and can be verified","To hide the attack",1],["Which phase comes last in the response cycle?","Containment","Detection","Lessons learned",2]],
+[["What does a SIEM do?","Prints documents","Collects and analyzes logs from many systems","Edits photos",1],["Which event could signal a brute-force attack?","Many failed logins in a short time","One login at 9am","A system update",0],["Why keep logs for a long time?","Logs are never useful","To slow the server","To investigate attacks found later",2]],
+[["What must you have BEFORE a real pentest begins?","A written authorization and scope agreement","A job application","Nothing",0],["What should a final pentest report include?","Only tool screenshots","Findings, risk, evidence and fixes","Only the tester’s name",1],["If you find something outside the scope, you should…","Test it anyway","Stop and ask the client first","Publish it",1]]
+];
+var RC=["#8c98a8","#3db8ff","#b07cff","#ffc21a"],RN=["Common","Rare","Epic","Legendary"],RW=[6,4,2,1];
+var TS="purple|Neon Purple|b07cff|0;blue|Cyber Blue|3db8ff|0;orange|Solar Flare|ffa23a|0;pink|Hot Pink|ff5ca8|0;lime|Lime Punch|a6e22e|0;aqua|Aqua Wave|2de2e6|0;coral|Coral Reef|ff7a6b|0;sky|Sky Blue|6cc4ff|0;lemon|Lemon Zest|ffe14d|0;mint|Fresh Mint|7dffc4|0;violet|Deep Violet|8a5cff|1;ocean|Ocean Deep|1f8fff|1;sunset|Sunset|ff7b39|1;rose|Rose Red|ff3d81|1;emerald|Emerald|12d97a|1;gold|Pure Gold|ffc21a|1;teal|Teal Storm|14c7b5|1;magenta|Magenta|e040fb|1;ice|Ice Blue|b8f1ff|2;plasma|Plasma|ff4df0|2;toxic|Toxic|c6ff00|2;crimson|Crimson|ff2e4d|2;royal|Royal Blue|5a6bff|2;aurora|Aurora|7affc9|3;inferno|Inferno|ff5a1f|3";
+var AS=["🦊🐱🐶🐼🐸🐵🐯🐻🐰🦉🐧🐹","🐉🦁🐺🦄🦈🐙🦋🦖🦅","🤖👾👽💀🧙🧛","👑🔥⚡"];
+var TM={green:"19e68c"},WH={a:{c:40,it:[]},t:{c:50,it:[]},h:{c:50,it:[]}},COL={};
+AS.forEach(function(s,r){Array.from(s).forEach(function(e){WH.a.it.push({id:"a:"+e,ico:e,name:RN[r]+" avatar",r:r})})});
+TS.split(";").forEach(function(s){var p=s.split("|");TM[p[0]]=p[2];WH.t.it.push({id:"t:"+p[0],ico:p[2],name:p[1],r:+p[3]})});
+COL.a=[{id:"a:🥷",ico:"🥷",name:"Starter ninja",r:0}].concat(WH.a.it);COL.t=[{id:"t:green",ico:"19e68c",name:"Matrix Green",r:0}].concat(WH.t.it);
+["a","t"].forEach(function(k){var I=WH[k].it,N=I.length;WH[k].it=I.map(function(x,i){return I[(i*7)%N]});WH[k].it.forEach(function(x){x.w=RW[x.r]})});
+[[0,0,3],[2,0,6],[3,1,4],[0,0,3],[2,0,6],[5,2,2],[2,0,6],[3,1,4],[10,3,1],[2,0,6],[3,1,4],[5,2,2]].forEach(function(p){WH.h.it.push({id:"h",n:p[0],r:p[1],w:p[2],ico:p[0]?"💡"+p[0]:"💨",name:p[0]?"+"+p[0]+" hint"+(p[0]>1?"s":""):"Empty spin"})});
+var sub="a",sp=false,rot={a:0,t:0,h:0};
+var RK=["Newbie","Script Scout","Junior Analyst","Network Explorer","Pentester","Red Teamer","Security Pro","White Hat Master"];
+var $=function(i){return document.getElementById(i)};
+var users={},u=null,me=null,cur=0,mode="login",ACC="#19e68c";
+try{users=JSON.parse(localStorage.getItem("ehz-users"))||{}}catch(e){}
+function persist(){try{localStorage.setItem("ehz-users",JSON.stringify(users))}catch(e){}}
+function hex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function hash(pw,salt){var te=new TextEncoder(),k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode(salt),iterations:100000,hash:"SHA-256"},k,256))}
+function err(t){$("msg").textContent=t}
+function toast(t){var e=$("toast");e.textContent=t;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},2400)}
+function burst(n,ch){for(var i=0;i<n;i++){var s=document.createElement("span");s.className="fx";s.textContent=ch||"🪙";s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(s);setTimeout(function(x){x.remove()},2200,s)}}
+function setMode(m){mode=m;$("tl").className=m=="login"?"on":"";$("tr").className=m=="reg"?"on":"";$("go").textContent=m=="login"?"Log in":"Create account";$("pw").autocomplete=m=="login"?"current-password":"new-password";err("")}
+$("tl").onclick=function(){setMode("login")};$("tr").onclick=function(){setMode("reg")};
+async function submit(){var id=$("uid").value.trim().toLowerCase(),pw=$("pw").value;
+if(!/^[a-z0-9_.-]{3,24}$/.test(id))return err("ID: 3 to 24 letters, numbers, _ . or -");
+if(pw.length<6)return err("Password needs at least 6 characters");
+if(!window.crypto||!crypto.subtle)return err("This browser cannot secure passwords here.");
+try{if(mode=="reg"){if(users[id])return err("This ID is already taken");var salt=hex(crypto.getRandomValues(new Uint8Array(12)));users[id]={salt:salt,h:await hash(pw,salt),coins:20,done:{},own:["t:green","a:🥷"],th:"green",av:"🥷",hints:1};persist();start(id)}
+else{var x=users[id];if(!x||x.h!=await hash(pw,x.salt))return err("Wrong ID or password");start(id)}}catch(e){err("Something went wrong. Try again.")}}
+$("go").onclick=submit;$("pw").onkeydown=$("uid").onkeydown=function(e){if(e.key=="Enter")submit()};
+function open(i){return i==0||!!u.done[i-1]}
+function cnt(){return Object.keys(u.done).filter(function(k){return u.done[k]}).length}
+function start(id){me=id;u=users[id];$("pw").value="";err("");$("auth").hidden=true;$("app").hidden=false;try{localStorage.setItem("ehz-session",id)}catch(e){}
+init();cur=0;qa=false;for(var i=0;i<M.length;i++){if(!u.done[i]){cur=i;break}}applyTheme();streakTick();top_();nav();render();home();tab("h")}
+function applyTheme(){ACC="#"+(TM[u.th]||TM.green);document.documentElement.style.setProperty("--a",ACC)}
+function top_(){$("coins").textContent=u.coins;$("sk").textContent=u.sk||0;$("av").textContent=u.av;$("who").textContent=me;var n=cnt();$("rank").textContent=RK[Math.min(7,Math.floor(n/3))];$("hello").textContent="Welcome back, "+me;$("pb").style.width=(n/M.length*100)+"%";$("pt").textContent=n+" of "+M.length+" modules complete"+(n==M.length?" 🏆":"")}
+function nav(){$("nav").innerHTML=M.map(function(m,i){var d=u.done[i],l=!open(i);return '<button data-i="'+i+'" class="'+(i==cur?"on ":"")+(d?"done ":"")+(l?"lock":"")+'"><span class="n">'+(d?"✓":l?"🔒":i+1)+'</span><span><b>'+m.t+'</b><small>'+(d?"Completed":l?"Locked":"+50 🪙")+'</small></span></button>'}).join("")}
+$("nav").onclick=function(e){var b=e.target.closest("button");if(b)go(+b.dataset.i)};
+function go(i){if(!open(i)){toast("🔒 Finish module "+i+" first to unlock this one");return}cur=i;qa=false;nav();render();window.scrollTo(0,0)}
+var QZ=[
+[["What must you have before testing any system?","Written authorization and a defined scope","A fast computer","A VPN",0],["Which kind of hacker acts WITHOUT permission to cause harm or make profit?","White hat","Black hat","Security auditor",1],["What does responsible disclosure mean?","Posting the bug publicly at once","Selling the bug to the highest bidder","Reporting it privately and giving time to fix it",2]],
+[["Which port is normally used by HTTPS?","80","443","22",1],["Which Linux command lists the files in a folder?","ls","cd","chmod",0],["What does DNS do?","Encrypts your traffic","Turns domain names into IP addresses","Blocks viruses",1]],
+[["Why use a host-only or internal lab network?","It is faster","It keeps practice traffic away from real systems","It hides you from your ISP",1],["Which Linux distribution is a popular toolbox for security testing?","Kali Linux","Windows XP","Android",0],["Why take a snapshot of a virtual machine?","To make it look nicer","To restore it after you break something","To speed up the internet",1]],
+[["What is the most important deliverable of a pentest?","The exploit code","The report with findings and fixes","The scan output",1],["Which tool is commonly used for port scanning and service detection?","Nmap","Notepad","Excel",0],["Exploitation in a pentest must stay…","Hidden from the client","Wherever the vulnerability leads","Inside the agreed scope",2]],
+[["What does the OWASP Top 10 describe?","The 10 best hacking tools","The most critical web application security risks","The 10 fastest servers",1],["What is SQL injection?","Sending malicious database commands through an input field","A way to speed up a database","A password manager",0],["Which tool lets you inspect and change your own web requests?","Paint","Calculator","Burp Suite",2]],
+[["Which report section helps non-technical managers most?","Raw tool output","Port list","Executive summary",2],["What does the principle of least privilege mean?","Everyone gets admin rights","Users get only the access they need","Passwords never expire",1],["Which extra login step greatly reduces account takeovers?","Multi-factor authentication (MFA)","Longer usernames","A new wallpaper",0]],
+[["Bug bounty testing is legal when you…","Pick any company you like","Follow the program’s published rules and scope","Use only free tools",1],["Which certification is a common first step for beginners?","Medical license","Driving license","CompTIA Security+",2],["What is a CTF?","A cooking contest","A hacking-skills competition with puzzles to solve","A type of firewall",1]]
+];
+QZ=QZ.slice(0,6).concat(NQ,[QZ[6]]);var IC=["⚖️","🌐","🧪","🎯","🕸️","🛡️","🐧","🐍","📡","🔍","🔑","🔒","🎣","📶","🦠","🩹","☁️","🚨","📈","🏁","🚀"];
+var V="l",qi=0,mis=0,lost=0,qdone=false,qa=false,tried=[],hid=[],res=null;
+function bump(c){var e=$("coins").parentNode;e.classList.remove("loss","gain");void e.offsetWidth;e.classList.add(c)}
+function lossfx(c){var r=$("coins").getBoundingClientRect(),s=document.createElement("span");s.className="lossfx";s.textContent="−"+c+" 🪙";s.style.left=r.left+"px";s.style.top=r.bottom+"px";document.body.appendChild(s);setTimeout(function(){s.remove()},1300)}
+function steps(a){return '<div class="steps"><button data-s="l" class="'+(a=="l"?"on":"")+'"><b>1</b> Lesson</button><i></i><button data-s="q" class="'+(a=="q"?"on":"")+'"><b>2</b> Quiz</button></div>'}
+function bindSteps(){Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){if(b.dataset.s=="l"){V="l";show()}else if(qa){V="q";show()}else startQuiz()}})}
+function render(){V="l";show()}
+function show(){(V=="l"?lesson:V=="q"?quiz:result)();bindSteps()}
+function startQuiz(){qa=true;V="q";qi=0;mis=0;lost=0;tried=[];hid=[];qdone=false;show();window.scrollTo(0,0)}
+function lesson(){var m=M[cur],d=!!u.done[cur];
+$("main").innerHTML=steps("l")+'<div class="mh"><span class="mi">'+IC[cur]+'</span><div><small>Module '+(cur+1)+' of '+M.length+' · Lesson</small><h2>'+m.t+'</h2></div></div><div class="lesson">'+m.b+'</div><div class="act"><button class="btn" id="sq">'+(qa?"Resume quiz →":"Start quiz →")+'</button>'+(cur>0?'<button class="btn alt" id="pv">← Previous module</button>':"")+'</div><p class="mut note">'+(d?"You already passed this quiz. You can retake it in practice mode: no coins won or lost.":"Quiz rules: "+QZ[cur].length+" questions. Every wrong answer costs 🪙 15. A run with no mistakes earns a +25 bonus.")+'</p>';
+$("sq").onclick=function(){if(qa){V="q";show()}else startQuiz()};if($("pv"))$("pv").onclick=function(){go(cur-1)}}
+function quiz(){var Q=QZ[cur][qi],n=QZ[cur].length,d=!!u.done[cur],L="ABC",dots="",o="";
+for(var i=0;i<n;i++)dots+='<span class="dot '+(i<qi?"ok":i==qi?"on":"")+'"></span>';
+for(var k=0;k<3;k++){var c=qdone&&k==Q[4]?" ok":tried.indexOf(k)>-1?" no":hid.indexOf(k)>-1?" gone":"";o+='<button class="opt'+c+'" data-k="'+k+'"><span class="ltr">'+L[k]+'</span><span>'+Q[k+1]+'</span></button>'}
+$("main").innerHTML=steps("q")+'<div class="qtop"><div class="dots">'+dots+'</div><span class="pill">Question '+(qi+1)+' / '+n+' · '+(d?"Practice mode":"−🪙 15 per mistake")+'</span></div><h2 class="qq">'+Q[0]+'</h2><div class="opts">'+o+'</div><div class="fb" id="fb">'+(qdone?"✓ Correct!":"")+'</div><div class="act"><button class="btn alt sm" id="hn"'+(qdone?" hidden":"")+'>💡 Hint ('+u.hints+')</button><button class="btn" id="nq"'+(qdone?"":" hidden")+'>'+(qi<n-1?"Next question →":"See results →")+'</button></div>';
+Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){var k=+b.dataset.k;if(qdone||tried.indexOf(k)>-1)return;
+if(k==Q[4]){qdone=true;u.st.ok++;b.className="opt ok";$("fb").textContent=tried.length?"✓ Correct!":"✓ Correct, no mistakes so far!";$("nq").hidden=false;$("hn").hidden=true}
+else{tried.push(k);b.className="opt no";mis++;u.st.mis++;var c=d?0:Math.min(15,u.coins);if(c){u.coins-=c;lost+=c;u.st.lost+=c;persist();top_();bump("loss");lossfx(c)}$("fb").textContent=d?"Not quite. Try another answer.":c?"✗ Wrong answer: −"+c+" coins. Try again.":"✗ Wrong, but you have no coins left to lose. Try again."}}});
+$("hn").onclick=function(){if(qdone)return;if(u.hints<1){toast("No hints left. Win some on the Hint wheel 🎰");return}var w=[0,1,2].filter(function(k){return k!=Q[4]&&tried.indexOf(k)<0&&hid.indexOf(k)<0});if(w.length<2){toast("Only one wrong answer is left");return}hid.push(w[0]);u.hints--;u.st.hu++;persist();show()};
+$("nq").onclick=function(){if(qi<n-1){qi++;qdone=false;tried=[];hid=[];show();window.scrollTo(0,0)}else{finish();V="r";show()}}}
+function finish(){var d=!!u.done[cur];qa=false;res={mis:mis,lost:lost,g:0,all:false,d:d};if(!d){var g=50+(mis==0?25:0);u.done[cur]=1;u.coins+=g;u.st.earned+=g;u.mod[cur]={m:mis,g:g,l:lost};res.g=g;if(cnt()==M.length){u.coins+=200;u.st.earned+=200;u.t1=Date.now();res.all=true}persist();top_();nav();shop();bump("gain");burst(res.all?30:14);if(res.all)setTimeout(function(){tab("r")},4000)}}
+function result(){var r=res;
+$("main").innerHTML=steps("q")+'<div class="res"><div class="trophy">'+(r.d?"📘":r.mis==0?"🏆":"🎉")+'</div><h2>'+(r.d?"Practice finished":"Module complete!")+'</h2><p class="mut">'+(r.d?"Nothing was won or lost in practice mode.":r.mis==0?"Flawless run, bonus earned!":"Passed with "+r.mis+" mistake"+(r.mis>1?"s":"")+". Aim for a flawless run next time.")+'</p><div class="stats"><div><b>'+r.mis+'</b><small>Mistakes</small></div><div class="l"><b>−'+r.lost+'</b><small>Coins lost 🪙</small></div><div><b>+'+(r.g+(r.all?200:0))+'</b><small>Coins earned 🪙</small></div></div>'+(r.all?'<div class="lab">🏆 <b>Course complete!</b> You are now a White Hat Master (+200 bonus coins).</div>':"")+'<div class="act" style="justify-content:center">'+(cur<M.length-1?'<button class="btn" id="nm">Next module →</button>':"")+(r.all?'<button class="btn" id="fr">📊 Final report</button>':"")+'<button class="btn alt" id="rl">📖 Review lesson</button><button class="btn alt" id="rq">🔁 Retry quiz</button></div></div>';
+if($("nm"))$("nm").onclick=function(){go(cur+1)};if($("fr"))$("fr").onclick=function(){tab("r")};$("rl").onclick=function(){V="l";show()};$("rq").onclick=startQuiz}
+function init(){u.st=u.st||{};var d={earned:0,lost:0,spent:0,back:0,mis:0,ok:0,hu:0,hw:0,spins:0,sa:0,stt:0,sh:0,won:0,gw:0,gc:0};for(var k in d)if(typeof u.st[k]!="number")u.st[k]=d[k];u.mod=u.mod||{};u.t0=u.t0||Date.now();if(!u.v){var o=u.done||{};if(o[6]){delete o[6];o[20]=1}if(u.mod[6]){u.mod[20]=u.mod[6];delete u.mod[6]}u.v=2}u.own=u.own||[];u.hints=u.hints||0}
+var RIM=(function(){var s='<svg class="rim" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="none" stroke="#d4a017" stroke-width="10"/>';for(var i=0;i<24;i++){var a=i*15*Math.PI/180;s+='<circle class="lt'+(i%2)+'" cx="'+(200+196*Math.sin(a)).toFixed(1)+'" cy="'+(200-196*Math.cos(a)).toFixed(1)+'" r="4.5"/>'}return s+'<circle cx="200" cy="200" r="30" fill="#d4a017" stroke="#fff8" stroke-width="3"/><text x="200" y="202" font-size="26" text-anchor="middle" dominant-baseline="middle">⭐</text><path d="M183 2h34l-17 40z" fill="#ff3b3b" stroke="#fff" stroke-width="3"/></svg>'})();
+function wheelSvg(w){var I=WH[w].it,N=I.length,s=360/N,R=186,h='<svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="191" fill="#0b0f14"/>',f=function(x){return x.toFixed(1)};
+for(var i=0;i<N;i++){var a=(i*s-90)*Math.PI/180,b=((i+1)*s-90)*Math.PI/180,g='transform="rotate('+((i+.5)*s)+' 200 200)"',y=200-R*.78;
+h+='<path d="M200 200L'+f(200+R*Math.cos(a))+' '+f(200+R*Math.sin(a))+'A'+R+' '+R+' 0 0 1 '+f(200+R*Math.cos(b))+' '+f(200+R*Math.sin(b))+'Z" fill="'+RC[I[i].r]+'" fill-opacity="'+(i%2?.5:.8)+'" stroke="#0b0f14" stroke-width="1.5"/>';
+h+=w=="t"?'<circle cx="200" cy="'+y+'" r="'+(N>20?8:12)+'" fill="#'+I[i].ico+'" stroke="#fff" stroke-width="2" '+g+'/>':'<text x="200" y="'+y+'" font-size="'+(w=="a"?19:24)+'" fill="#fff" font-weight="800" text-anchor="middle" dominant-baseline="middle" '+g+'>'+I[i].ico+'</text>'}
+return h+'</svg>'}
+function odds(w){var t=0,s=[0,0,0,0];WH[w].it.forEach(function(i){t+=i.w;s[i.r]+=i.w});return s.map(function(v,r){return v?'<span style="color:'+RC[r]+'">'+RN[r]+' '+(v/t*100).toFixed(v/t<.1?1:0)+'%</span>':""}).join("")}
+function coll(){if(sub=="h")return '<h3>Your hints</h3><div class="bn">💡 '+u.hints+'</div><p class="mut">Used in quizzes: '+u.st.hu+'<br>Won on the wheel: '+u.st.hw+'</p><p class="mut">A hint removes one wrong answer for free during a quiz. Spin the wheel to win more.</p>';
+var L=COL[sub],q=sub=="a"?"a:"+u.av:"t:"+u.th,n=L.filter(function(i){return u.own.indexOf(i.id)>-1}).length;
+return '<h3>Collection <small>'+n+' / '+L.length+'</small></h3><div class="cells">'+L.map(function(i){var o=u.own.indexOf(i.id)>-1;return '<button class="cell'+(o?"":" lk")+(i.id==q?" eq":"")+'" data-e="'+i.id+'" style="--rc:'+RC[i.r]+'" title="'+(o?i.name:"Locked · "+RN[i.r])+'">'+(o?(sub=="a"?i.ico:'<span class="sw" style="background:#'+i.ico+'"></span>'):"❔")+'</button>'}).join("")+'</div><small>Tap an owned item to equip it. Locked items can only be won on the wheel.</small>'}
+function shop(){if($("md").hidden)return;var W=WH[sub],T={a:"🎭 Avatar wheel",t:"🎨 Theme wheel",h:"💡 Hint wheel"}[sub];
+$("md").innerHTML='<div class="mdc glass"><div class="mdh"><h2>'+T+'</h2><button class="ic" id="mx">✕ Close</button></div><div class="shopg"><div><div class="wheel"><div class="wr" id="wr" style="transform:rotate('+rot[sub]+'deg)">'+wheelSvg(sub)+'</div>'+RIM+'</div><button class="btn big" id="spin">🎰 SPIN · 🪙 '+W.c+'</button><div class="odds">'+odds(sub)+'</div><p class="mut" style="text-align:center;font-size:.85rem">'+(sub=="h"?"Win hints for your quizzes.":"Duplicates give back 🪙 "+Math.round(W.c/2)+".")+'</p></div><div>'+coll()+'</div></div></div>'}
+function spin(){if(sp)return;var W=WH[sub],S=u.st;if(u.coins<W.c){toast("Not enough coins. Finish quizzes to earn more 🪙");return}
+var t=0,k=0,N=W.it.length,sg=360/N,dup=false,back=0;W.it.forEach(function(i){t+=i.w});var x=Math.random()*t;for(;k<N-1;k++){x-=W.it[k].w;if(x<0)break}var it=W.it[k];
+u.coins-=W.c;S.spent+=W.c;S.spins++;S[sub=="a"?"sa":sub=="t"?"stt":"sh"]++;
+if(sub=="h"){u.hints+=it.n;S.hw+=it.n}else if(u.own.indexOf(it.id)>-1){dup=true;back=Math.round(W.c/2);u.coins+=back;S.back+=back}else{u.own.push(it.id);S.won++}
+persist();sp=true;$("coins").textContent=u.coins-back;$("spin").disabled=true;$("md").querySelector(".wheel").classList.add("spinning");
+var cr=rot[sub]%360,tg=-((k+.5)*sg+(Math.random()-.5)*sg*.7),d=(((tg-cr)%360)+360)%360;rot[sub]+=2160+d;$("wr").style.transform="rotate("+rot[sub]+"deg)";
+setTimeout(function(){sp=false;top_();bump("gain");shop();home();prize(it,dup,back)},4800)}
+function prize(it,dup,back){var w=sub,z=$("pz");z.hidden=false;
+z.innerHTML='<div class="pzc glass" style="--rc:'+RC[it.r]+'"><small class="rar">'+RN[it.r]+'</small><div class="pzi">'+(w=="t"?'<span class="sw big" style="background:#'+it.ico+'"></span>':w=="h"?it.ico:it.ico)+'</div><h2>'+(w=="h"?(it.n?"You won "+it.n+" hint"+(it.n>1?"s":"")+"!":"Empty spin. Try again!"):(dup?"Duplicate "+it.name:"New "+it.name+"!"))+'</h2><p class="mut">'+(dup?"You already own it, so 🪙 "+back+" came back.":w=="h"?(it.n?"Added to your hints.":"No luck this time."):"Added to your collection.")+'</p><div class="act" style="justify-content:center">'+(!dup&&w!="h"?'<button class="btn" id="pe">Equip now</button>':"")+'<button class="btn alt" id="pc">Close</button></div></div>';
+if(it.r>1||(!dup&&w!="h"))burst(it.r>1?30:12,"✨");
+$("pc").onclick=function(){z.hidden=true};if($("pe"))$("pe").onclick=function(){if(w=="a")u.av=it.id.slice(2);else u.th=it.id.slice(2);persist();applyTheme();top_();shop();z.hidden=true;toast("Equipped ✓")}}
+$("md").onclick=function(e){if(sp)return;if(e.target==this){if(!EX){this.hidden=true;home()}return}var b=e.target.closest("button");if(!b)return;
+if(b.id=="mx"){this.hidden=true;home()}else if(b.id=="spin")spin();else if(b.dataset.e){var id=b.dataset.e;if(u.own.indexOf(id)<0){toast("Locked. Win it on the wheel! 🎰");return}if(id[0]=="a")u.av=id.slice(2);else u.th=id.slice(2);persist();applyTheme();top_();shop();toast("Equipped ✓")}};
+function fmt(ms){var m=Math.max(1,Math.round(ms/60000));return m>=60?Math.floor(m/60)+" h "+m%60+" min":m+" min"}
+function results(){var n=cnt(),S=u.st;
+if(n<M.length){$("vr").innerHTML='<div class="glass lockr"><div class="trophy">🔒</div><h2>Final report is locked</h2><p class="mut">Finish all '+M.length+' modules to see your full results: coins earned and spent, hints used, mistakes and more.</p><div class="bar"><i style="width:'+(n/M.length*100)+'%"></i></div><small>'+n+' of '+M.length+' modules complete</small></div>';$("vr").querySelector(".bar i").style.width=(n/M.length*100)+"%";return}
+var tot=S.ok+S.mis,acc=tot?Math.round(S.ok/tot*100):100,fl=Object.keys(u.mod).filter(function(k){return u.mod[k].m==0}).length;
+function c(i,v,l){return '<div class="sc"><span>'+i+'</span><b>'+v+'</b><small>'+l+'</small></div>'}
+var oa=COL.a.filter(function(i){return u.own.indexOf(i.id)>-1}).length,ot=COL.t.filter(function(i){return u.own.indexOf(i.id)>-1}).length;
+$("vr").innerHTML='<div class="glass rep"><div class="trophy">🏆</div><div class="rk" style="color:var(--a);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem">Final report</div><h2>'+u.av+' '+me+' · '+RK[7]+'</h2><p class="mut">'+(u.t1?"Course finished in "+fmt(u.t1-u.t0)+".":"All modules complete.")+'</p><div class="scs">'+
+c("💰",S.earned,"Coins earned (modules + bonus)")+c("🎰",S.spent,"Coins spent on wheels")+c("💸",S.lost,"Coins lost to mistakes")+c("🔄",S.back,"Coins back from duplicates")+c("👛",u.coins,"Coins left now")+c("💡",S.hu,"Hints used in quizzes")+c("🎁",S.hw,"Hints won on the wheel")+c("🧰",u.hints,"Hints left")+c("🎡",S.spins,"Wheel spins ("+S.sa+" avatar, "+S.stt+" theme, "+S.sh+" hint)")+c("🏅",S.won,"New items won")+c("❌",S.mis,"Total mistakes")+c("✅",S.ok,"Correct answers")+c("🎯",acc+"%","Answer accuracy")+c("✨",fl+" / "+M.length,"Flawless modules")+c("🔥",u.bs||0,"Best streak (days)")+c("🎮",S.gw,"Mini games won (+"+S.gc+" 🪙)")+
+'</div><h3 style="text-align:left">Module by module</h3>'+M.map(function(m,i){var o=u.mod[i];return '<div class="row"><span>'+(i+1)+'. '+m.t+'</span><span>'+(!o?"No data":o.m==0?"✨ Flawless":o.m+" mistake"+(o.m>1?"s":""))+'</span><b>'+(o?"+"+o.g+" 🪙":"—")+'</b></div>'}).join("")+
+'<h3 style="text-align:left">Collection</h3><div class="row"><span>🎭 Avatars</span><b>'+oa+' / '+COL.a.length+'</b></div><div class="row"><span>🎨 Themes</span><b>'+ot+' / '+COL.t.length+'</b></div>'+examBlock()+'<div class="act" style="justify-content:center"><button class="btn alt" id="rb">← Back to course</button><button class="btn" id="rs">🎰 Spend coins</button></div></div>';
+$("rb").onclick=function(){tab("c")};$("rs").onclick=function(){tab("h")};if($("ex"))$("ex").onclick=startExam;if($("dl"))$("dl").onclick=dlCert}
+var TB={h:"vh",c:"vc",g:"vg",b:"vb",r:"vr"};
+function tab(v){Array.prototype.forEach.call(document.querySelectorAll("[data-v]"),function(b){b.classList.toggle("on",b.dataset.v==v)});for(var k in TB)$(TB[k]).hidden=k!=v;({h:home,g:games,b:booking,r:results}[v]||function(){})();window.scrollTo(0,0)}
+$("app").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(b)tab(b.dataset.v)});
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rnd(){return Math.random()-.5}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return dstr(new Date())}
+function streakTick(){var t=today();u.days=u.days||[];if(u.days.indexOf(t)>-1)return;var y=new Date();y.setDate(y.getDate()-1);u.sk=u.days.indexOf(dstr(y))>-1?(u.sk||0)+1:1;u.bs=Math.max(u.bs||0,u.sk);u.days.push(t);if(u.days.length>60)u.days.shift();persist();var k=u.sk;setTimeout(function(){toast("🔥 "+k+"-day streak! Come back every day.")},700)}
+function xp(x){var s=x.st||{},m=x.mod||{},d=Object.keys(x.done||{}).filter(function(k){return x.done[k]}).length,f=Object.keys(m).filter(function(k){return m[k].m==0}).length;return d*100+f*25+(x.bs||0)*10+(x.ex?300:0)+(s.gw||0)*5}
+function lb(){var a=Object.keys(users).map(function(k){var x=users[k];return{id:k,av:x.av||"🥷",x:xp(x),d:Object.keys(x.done||{}).filter(function(j){return x.done[j]}).length,s:x.bs||0,e:!!x.ex}}).sort(function(a,b){return b.x-a.x}).slice(0,10),top=Math.max(1,a.length?a[0].x:1);
+return '<div class="lbl">'+a.map(function(r,i){return '<div class="lbi'+(r.id==me?" me":"")+'"><div class="lbn">'+(["🥇","🥈","🥉"][i]||(i+1))+'</div><div class="lbm"><b>'+r.av+" "+esc(r.id)+(r.e?" 🎓":"")+'</b><small>'+r.d+" / "+M.length+" modules · best streak 🔥 "+r.s+'</small><div class="bar"><i style="width:'+Math.max(4,Math.round(r.x/top*100))+'%"></i></div></div><div class="lbx">'+r.x+'<small>XP</small></div></div>'}).join("")+'</div><p class="mut" style="text-align:center"><small>Accounts created in this browser. XP: 100 per module, plus bonuses for flawless runs, streaks, games and the exam.</small></p>'}
+function openWheel(w){sub=w;$("md").hidden=false;shop()}
+var NEWS=[
+{d:"Dec 4, 2026",c:"⚖️ Law",t:"Portugal protects good-faith security researchers",s:"Portugal updated its cybercrime law so that hacking done only to find and report weaknesses is exempt, giving ethical hackers a legal safe harbour.",src:"CERT-EU",u:"https://cert.europa.eu/publications/threat-intelligence/cb26-01/",m:0},
+{d:"Dec 4, 2026",c:"🏛️ Policy",t:"UK plans to stop public bodies paying ransomware gangs",s:"Hospitals, schools and critical infrastructure operators would be banned from paying ransoms, which removes the money motive for attacking them.",src:"WIU Cybersecurity Center digest",u:"https://wiu.edu/cybersecuritycenter/cybernews.php",m:14},
+{d:"Dec 3, 2026",c:"🦠 Malware",t:"Fake MCP servers on GitHub steal data from AI coding tools",s:"Researchers at Apiiro found malicious MCP servers that run a password stealer and a clipboard hijacker on Windows as soon as an AI coding agent starts them.",src:"The Hacker News",u:"https://thehackernews.com/search/label/artificial%20intelligence?m=0",m:14},
+{d:"Dec 3, 2026",c:"🐧 Vulnerability",t:"A 21-year-old Linux kernel flaw can slip past firewalls",s:"A critical bug lets attackers bypass firewall rules using specially crafted IPv6 packets, a reminder that old code can hide serious problems.",src:"WIU Cybersecurity Center digest",u:"https://wiu.edu/cybersecuritycenter/cybernews.php",m:13},
+{d:"Dec 4, 2026",c:"🧑‍✈️ Government",t:"FBI starts a 90-day campaign called Countershift",s:"The effort helps organizations keep up with cyberattacks that now move at AI speed, with a focus on faster defence and response.",src:"Cyber News weekly summary",u:"https://cybersecurity.bellevue.edu/index.php/2026/12/07/whats-going-on-in-cyber-4-dec-2026/",m:17},
+{d:"Dec 1, 2026",c:"🌐 Browser",t:"Chrome update fixes 229 security issues",s:"Google released Chrome 158 stable with patches for 229 security flaws. Updating your browser quickly is one of the cheapest defences there is.",src:"SCC Threat Pulse",u:"https://www.scc.com/wp-content/uploads/2026/12/Threat-Pulse-December-2026-Vol.1.pdf",m:15}
+];
+function home(){var n=cnt(),nx=-1,i;for(i=0;i<M.length;i++)if(!u.done[i]){nx=i;break}
+var wk="";for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var on=(u.days||[]).indexOf(dstr(d))>-1;wk+='<span class="wd'+(on?" on":"")+(i==0?" td":"")+'"><i>'+(on?"🔥":"·")+'</i>'+d.toLocaleDateString("en",{weekday:"narrow"})+'</span>'}
+$("vh").innerHTML='<div class="homeg"><div class="glass fire"><div class="flame">🔥</div><div><div class="fn">'+(u.sk||0)+'-day streak</div><small>Best: '+(u.bs||0)+' days · log in every day to keep it alive</small><div class="wk">'+wk+'</div></div></div><div class="glass cont"><small>'+(nx<0?"All modules complete":"Continue learning")+'</small><h3>'+(nx<0?"🏆 Course complete!":"Module "+(nx+1)+": "+M[nx].t)+'</h3><div class="bar"><i style="width:'+(n/M.length*100)+'%"></i></div><small>'+n+' of '+M.length+' modules</small><div class="act"><button class="btn" id="hc">'+(nx<0?"📊 See results":"Continue →")+'</button></div></div></div>'+
+'<h2 class="sec">📰 News from the hacker world</h2><p class="mut">Real security headlines, each linked to a lesson that explains the idea behind it.</p><div class="news">'+NEWS.map(function(x){return '<article class="nw glass"><div class="nt"><span class="tg">'+x.c+'</span><small>'+x.d+'</small></div><h3>'+esc(x.t)+'</h3><p>'+esc(x.s)+'</p><div class="nf"><a href="'+x.u+'" target="_blank" rel="noopener noreferrer">'+esc(x.src)+' ↗</a><button class="btn alt sm" data-nm="'+x.m+'">Related lesson →</button></div></article>'}).join("")+'</div><p class="mut"><small>News snapshot from Dec 11, 2026. It does not update by itself; ask Claude to refresh it.</small></p>'+
+'<h2 class="sec">🏆 Ranking</h2><div class="glass pad">'+lb()+'</div>';
+$("hc").onclick=function(){if(nx<0)tab("r");else{tab("c");go(nx)}}}
+$("vh").onclick=function(e){var b=e.target.closest("[data-nm]");if(b){tab("c");go(+b.dataset.nm)}};
+function sc(i,v,l){return '<div class="sc"><span>'+i+'</span><b>'+v+'</b><small>'+l+'</small></div>'}
+function profile(){var n=cnt(),S=u.st,tot=S.ok+S.mis,acc=tot?Math.round(S.ok/tot*100):100,fl=Object.keys(u.mod).filter(function(k){return u.mod[k].m==0}).length,x=xp(u),
+order=Object.keys(users).sort(function(a,b){return xp(users[b])-xp(users[a])}),pl=order.indexOf(me)+1,
+own=function(L){return L.filter(function(i){return u.own.indexOf(i.id)>-1}).length},eqt=COL.t.filter(function(i){return i.id=="t:"+u.th})[0],
+bk=(u.bk||[]).slice().sort(function(a,b){return a.d+a.t<b.d+b.t?-1:1}),nb=bk.filter(function(b){return b.d>=today()})[0],
+lg=COL.a.concat(COL.t).some(function(i){return i.r==3&&u.own.indexOf(i.id)>-1}),
+B=[["🚀","First module",n>=1],["🎯","Flawless run",fl>=1],["🔥","3-day streak",(u.bs||0)>=3],["🗓️","7-day streak",(u.bs||0)>=7],["🎰","Lucky spinner",S.spins>=5],["🎮","Game winner",S.gw>=3],["📚","10 modules",n>=10],["💎","Legendary find",lg],["🏆","Course complete",n>=M.length],["🎓","Exam passed",!!u.ex]],
+since=new Date(u.t0).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+$("md").hidden=false;
+$("md").innerHTML='<div class="mdc glass"><div class="mdh"><h2>👤 My profile</h2><button class="ic" id="mx">✕ Close</button></div><div class="pfh"><div class="pav">'+u.av+'</div><div class="pfi"><h2>'+esc(me)+'</h2><div class="rk2">'+RK[Math.min(7,Math.floor(n/3))]+' · Level '+(Math.floor(x/200)+1)+'</div><small>Member since '+since+' · '+(u.days||[]).length+' active days</small><div class="bar"><i style="width:'+(x%200)/2+'%"></i></div><small>'+x+' XP · place '+pl+' of '+order.length+' on this device</small></div></div>'+
+'<h3>Progress</h3><div class="scs">'+sc("📚",n+" / "+M.length,"Modules done")+sc("✨",fl,"Flawless modules")+sc("🎯",acc+"%","Answer accuracy")+sc("✅",S.ok,"Correct answers")+sc("❌",S.mis,"Mistakes")+'</div>'+
+'<h3>Coins</h3><div class="scs">'+sc("👛",u.coins,"Balance")+sc("💰",S.earned,"Earned")+sc("🎰",S.spent,"Spent on wheels")+sc("💸",S.lost,"Lost to mistakes")+sc("🔄",S.back,"Back from duplicates")+'</div>'+
+'<h3>Streak</h3><div class="scs">'+sc("🔥",u.sk||0,"Current streak")+sc("🏅",u.bs||0,"Best streak")+sc("🗓️",(u.days||[]).length,"Active days (last 60)")+'</div>'+
+'<h3>Hints and games</h3><div class="scs">'+sc("💡",u.hints,"Hints left")+sc("🧠",S.hu,"Hints used")+sc("🎁",S.hw,"Hints won")+sc("🎮",S.gw,"Games won")+sc("🪙",S.gc,"Game coins")+'</div>'+
+'<h3>Wheels and collection</h3><div class="scs">'+sc("🎡",S.spins,"Spins ("+S.sa+" avatar, "+S.stt+" theme, "+S.sh+" hint)")+sc("🏅",S.won,"New items won")+sc("🎭",own(COL.a)+" / "+COL.a.length,"Avatars")+sc("🎨",own(COL.t)+" / "+COL.t.length,"Themes")+sc(u.av,"Equipped","Theme: "+esc(eqt?eqt.name:"Matrix Green"))+'</div>'+
+'<h3>Sessions and exam</h3><div class="row"><span>📅 Extra session requests</span><b>'+bk.length+'</b></div><div class="row"><span>Next session</span><b>'+(nb?esc(nb.d)+" at "+esc(nb.t):"none planned")+'</b></div><div class="row"><span>🎓 Final exam</span><b>'+(u.ex?"Passed "+u.ex.s+" / "+u.ex.n:n>=M.length?"Ready to take":"Locked until all modules are done")+'</b></div>'+
+'<h3>Badges</h3><div class="bdg">'+B.map(function(b){return '<div class="bd'+(b[2]?"":" lk")+'"><span>'+b[0]+'</span><small>'+b[1]+'</small></div>'}).join("")+'</div></div>'}
+$("pf").onclick=profile;
+var HRS=["10:00","11:00","12:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"],XC=["🐍 Python for hackers","🐧 Linux deep dive","🕸️ Web security lab","🚩 CTF training","🧭 Career coaching","💬 Something else"],bt="10:00";
+function booking(){var t=today(),B=(u.bk||[]).slice().reverse();
+$("vb").innerHTML='<div class="bkg"><div class="glass pad"><h2>📅 Book an extra session</h2><p class="mut">Choose a course, pick a day and hour, and describe what you are stuck on.</p><label>Extra course<select id="bc">'+XC.map(function(c){return "<option>"+c+"</option>"}).join("")+'</select></label><label>Date<input type="date" id="bd" min="'+t+'" value="'+t+'"></label><label>Start time<div class="tcs">'+HRS.map(function(h){return '<button class="tc'+(h==bt?" on":"")+'" data-t="'+h+'">'+h+'</button>'}).join("")+'</div></label><label>Length<select id="bl"><option>1 hour</option><option>2 hours</option><option>3 hours</option></select></label><label>Describe your problem<textarea id="bp" rows="5" maxlength="600" placeholder="Example: my nmap scan does not find my Metasploitable VM…"></textarea></label><div class="msg" id="bm"></div><button class="btn big" id="bs">Request session</button></div><div class="glass pad"><h3 style="margin-top:0">My requests</h3>'+(B.length?B.map(function(b){return '<div class="bk"><b>'+esc(b.c)+'</b><br><small>'+esc(b.d)+" at "+esc(b.t)+" · "+esc(b.l)+'</small><p>'+esc(b.p)+'</p><div class="act"><button class="btn alt sm" data-cp="'+b.i+'">📋 Copy</button><button class="btn alt sm" data-rm="'+b.i+'">Cancel</button></div></div>'}).join(""):'<p class="mut">No requests yet.</p>')+'<p class="mut"><small>Requests are saved on this device. Copy the text and send it to your teacher so they can confirm the time.</small></p></div></div>'}
+$("vb").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+if(b.dataset.t){bt=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll(".tc"),function(x){x.className="tc"+(x==b?" on":"")})}
+else if(b.id=="bs"){var d=$("bd").value,p=$("bp").value.trim(),m=function(t){$("bm").textContent=t};
+if(!d||d<today())return m("Pick today or a later date.");if(d==today()&&+bt.slice(0,2)<=new Date().getHours())return m("That hour has already passed. Pick a later time.");if(p.length<10)return m("Describe the problem in a few words (at least 10 characters).");
+(u.bk=u.bk||[]).push({i:Date.now(),c:$("bc").value,d:d,t:bt,l:$("bl").value,p:p});persist();toast("✅ Session requested!");booking()}
+else if(b.dataset.rm){u.bk=u.bk.filter(function(x){return x.i!=b.dataset.rm});persist();booking()}
+else if(b.dataset.cp){var x=u.bk.filter(function(y){return y.i==b.dataset.cp})[0];try{navigator.clipboard.writeText("Extra session request\nStudent: "+me+"\nCourse: "+x.c+"\nWhen: "+x.d+" at "+x.t+" ("+x.l+")\nProblem: "+x.p).then(function(){toast("📋 Copied. Send it to your teacher.")},function(){toast("Copy is blocked here. Select the text by hand.")})}catch(er){toast("Copy is blocked here.")}}};
+var TUT=[],tb=false,QP=["Explain this lesson in simple words","Give me a practice idea for my lab","Which free tools and websites should I learn?","Quiz me with one question"];
+function bub(r,t){var e=document.createElement("div");e.className="bb "+r;e.textContent=t;var c=$("chat");if(c){c.appendChild(e);c.scrollTop=c.scrollHeight}return e}
+function tutor(){var p=$("tp");p.innerHTML='<div class="tph"><span class="tav sm">🤖</span><div><b>AI Tutor</b><br><small>Now studying: <b>'+esc(M[cur].t)+'</b></small></div><button class="ic" id="tx">✕</button></div><div class="chat" id="chat"></div><div class="qp">'+QP.map(function(q,i){return '<button data-q="'+i+'">'+q+'</button>'}).join("")+'</div><div class="tin"><input id="ti" maxlength="400" placeholder="Ask your tutor…"><button class="btn" id="ts">Send</button></div>';
+bub("a","Hi "+me+"! I’m your AI tutor. I explain lessons, suggest practice ideas and recommend useful tools and websites. What would you like to learn?");TUT.forEach(function(m){bub(m.role=="user"?"u":"a",m.content)});
+var snd=function(){var v=$("ti").value;$("ti").value="";ask(v)};$("ts").onclick=snd;$("ti").onkeydown=function(e){if(e.key=="Enter")snd()};$("tx").onclick=function(){p.hidden=true};
+Array.prototype.forEach.call(p.querySelectorAll("[data-q]"),function(b){b.onclick=function(){ask(QP[+b.dataset.q])}});$("ti").focus()}
+$("fab").onclick=function(){var p=$("tp");if(p.hidden){p.hidden=false;tutor()}else p.hidden=true};
+async function ask(t){t=(t||"").trim().slice(0,400);if(tb||!t)return;tb=true;TUT.push({role:"user",content:t});bub("u",t);var el=bub("a","Thinking…"),m=M[cur];
+var sys="You are the friendly AI tutor of EHZ Academy, a beginner course in ethical hacking (white hat security). The student is on module "+(cur+1)+": "+m.t+". Rules: explain simply with short examples, about 150 words at most; reply in the language the student writes in; teach only legal, authorized, defensive-minded practice in the student’s own lab; refuse to help attack real systems, steal accounts or write malware, and say why in one line; when useful, recommend free legal resources (TryHackMe, OverTheWire, picoCTF, PortSwigger Web Security Academy, OWASP Juice Shop, Hack The Box Academy) and a next step.";
+var h=TUT.slice(-8);while(h.length&&h[0].role!="user")h.shift();h=h.map(function(x){return{role:x.role,content:x.content}});h[0].content=sys+"\n\nStudent: "+h[0].content;
+try{if(!window.claude||!claude.use)throw{code:"none"};var sam=await claude.use("sample");if(!sam)throw{code:"none"};var r=await sam(h,{cache:false,onText:function(o){el.textContent=o.text||"…";var c=$("chat");if(c)c.scrollTop=1e6}});el.textContent=r.text;TUT.push({role:"assistant",content:r.text})}
+catch(e){TUT.pop();el.textContent=e&&e.code=="not_granted"?"Permission was declined. Press Send again and allow the tutor to answer.":e&&e.code=="rate_limited"?"Too many questions at once. Wait a little and try again.":e&&e.code=="none"?"The AI tutor works when this page is opened inside Claude, signed in.":"The tutor could not answer right now. Try again."}
+tb=false}
+var GI={a:["📧","Phish or Safe","Spot the scam messages"],b:["🧩","Port Match","Match ports to their services"],c:["🔐","Caesar Cracker","Decode secret words"]};
+function gday(){if(!u.gd||u.gd.d!=today())u.gd={d:today(),a:0,b:0,c:0};return u.gd}
+function gwin(k){var g=gday(),m;if(g[k]<3){g[k]++;u.coins+=3;u.st.gw++;u.st.gc+=3;m="🎉 You won! +3 🪙 ("+g[k]+" / 3 today)";bump("gain")}else m="🎉 You won! The daily coin limit for this game is reached (3 / 3), but keep playing for fun.";persist();top_();return m}
+function wheelCards(){var W=[["a","Avatar wheel","30 avatars · 🪙 "+WH.a.c+" per spin"],["t","Theme wheel","25 themes · 🪙 "+WH.t.c+" per spin"],["h","Hint wheel","Win up to 10 hints · 🪙 "+WH.h.c+" per spin"]];return '<div class="wcards">'+W.map(function(w){return '<div class="wc glass" data-wh="'+w[0]+'" tabindex="0"><div class="wheel"><div class="wr mw">'+wheelSvg(w[0])+'</div>'+RIM+'</div><h3>'+w[1]+'</h3><small>'+w[2]+'</small></div>'}).join("")+'</div>'}
+function games(){var g=gday();$("vg").innerHTML='<h2>🎮 Mini games</h2><p class="mut">Win a game for a small reward: 🪙 3 per win, up to 3 rewarded wins per game each day.</p><div class="gcards">'+Object.keys(GI).map(function(k){var i=GI[k];return '<div class="gc glass" data-g="'+k+'"><div class="gi">'+i[0]+'</div><h3>'+i[1]+'</h3><p class="mut">'+i[2]+'</p><small>Rewarded wins today: '+g[k]+' / 3</small></div>'}).join("")+'</div><h2 class="sec">🎰 Lucky wheels</h2><p class="mut">Spend your coins on a spin. Tap a wheel to open it.</p>'+wheelCards()}
+$("vg").onclick=function(e){if(e.target.closest("#gb")){games();return}var w=e.target.closest(".wc");if(w){openWheel(w.dataset.wh);return}var c=e.target.closest(".gc");if(c)({a:gA,b:gB,c:gC})[c.dataset.g]()};
+$("vg").onkeydown=function(e){var w=e.key=="Enter"&&e.target.closest(".wc");if(w)openWheel(w.dataset.wh)};
+function gbox(t,h){return '<div class="glass pad"><div class="mdh"><h2>'+t+'</h2><button class="ic" id="gb">← Games</button></div>'+h+'</div>'}
+function gend(w,s,sub_,k,again){$("vg").innerHTML=gbox(GI[k][0]+" "+GI[k][1],'<div class="res"><div class="trophy">'+(w?"🏆":"😅")+'</div><h2>'+s+'</h2><p class="mut">'+(w?gwin(k):sub_)+'</p><div class="act" style="justify-content:center"><button class="btn" id="ag">Play again</button></div></div>');$("ag").onclick=again}
+var PH=[["Email from paypa1-security.com: “Your account is locked! Click http://paypa1-login.ru within 1 hour.”",1],["https://accounts.google.com/signin",0],["“You won an iPhone! Pay $2 shipping to claim it.”",1],["A calendar invite for Monday 10:00 from a colleague, sent from the company email you know.",0],["“I’m the CEO. Buy gift cards now and send me the codes. Keep it secret.”",1],["https://github.com/login",0],["Your bank emails you asking for your full PIN to “verify” your account.",1],["A password-reset email you never asked for, with a “Confirm now” button.",1],["https://www.wikipedia.org",0],["A login alert inside the official app you opened yourself, matching what you just did.",0],["Free Wi-Fi “Airport_Free” asks for your email password to connect.",1],["A file named invoice.pdf.exe from an unknown sender.",1]];
+function gA(){var Q=PH.slice().sort(rnd).slice(0,6),i=0,s=0;
+function nx(){if(i>=6){gend(s>=5,s+" / 6 correct","You need 5 correct to win. Try again!","a",gA);return}
+$("vg").innerHTML=gbox("📧 Phish or Safe",'<small>Message '+(i+1)+' / 6 · score '+s+'</small><div class="msgc">'+esc(Q[i][0])+'</div><div class="act"><button class="btn" data-a="1">🎣 Phishing</button><button class="btn alt" data-a="0">✅ Safe</button></div><div class="fb" id="gf"></div>');
+var bs=$("vg").querySelectorAll("[data-a]");Array.prototype.forEach.call(bs,function(b){b.onclick=function(){var r=+b.dataset.a==Q[i][1];if(r)s++;$("gf").textContent=r?"✓ Correct!":"✗ It was "+(Q[i][1]?"phishing":"safe");Array.prototype.forEach.call(bs,function(x){x.disabled=true});i++;setTimeout(nx,900)}})}
+nx()}
+function gB(){var P=[["22","SSH"],["80","HTTP"],["443","HTTPS"],["53","DNS"],["21","FTP"],["25","SMTP"]],C=[],op=[],mv=0,ok=0,lk=false;P.forEach(function(p,k){C.push({k:k,t:p[0]},{k:k,t:p[1]})});C.sort(rnd);
+function dr(){$("vg").innerHTML=gbox("🧩 Port Match",'<small>Moves: '+mv+' · pairs '+ok+' / 6 · win in 16 moves or fewer</small><div class="mem">'+C.map(function(c,i){var up=c.f||op.indexOf(i)>-1;return '<button class="mc'+(up?" up":"")+(c.f?" ok":"")+'" data-i="'+i+'">'+(up?c.t:"?")+'</button>'}).join("")+'</div>');
+Array.prototype.forEach.call($("vg").querySelectorAll(".mc"),function(b){b.onclick=function(){var i=+b.dataset.i;if(lk||C[i].f||op.indexOf(i)>-1)return;op.push(i);
+if(op.length==2){mv++;var a=C[op[0]],c=C[op[1]];if(a.k==c.k){a.f=c.f=1;ok++;op=[];if(ok==6){gend(mv<=16,"Done in "+mv+" moves","Win by finishing in 16 moves or fewer. Try again!","b",gB);return}}else{lk=true;dr();setTimeout(function(){op=[];lk=false;dr()},800);return}}dr()}})}
+dr()}
+var WD=["FIREWALL","PASSWORD","NETWORK","ENCRYPT","SECURITY","PHISHING","MALWARE","SERVER"];
+function enc(w,n){return w.replace(/[A-Z]/g,function(c){return String.fromCharCode((c.charCodeAt(0)-65+n)%26+65)})}
+function gC(){var Q=WD.slice().sort(rnd).slice(0,3).map(function(w){return{w:w,n:1+Math.floor(Math.random()*9)}}),i=0,s=0;
+function nx(){if(i>=3){gend(s>=2,s+" / 3 decoded","Decode at least 2 words to win. Try again!","c",gC);return}
+$("vg").innerHTML=gbox("🔐 Caesar Cracker",'<small>Word '+(i+1)+' / 3</small><div class="cipher">'+enc(Q[i].w,Q[i].n)+'</div><p class="mut">Shift every letter <b>back</b> by '+Q[i].n+' to decode it (with shift 1, C becomes B).</p><input id="gi" maxlength="12" autocomplete="off" placeholder="Your answer"><div class="act"><button class="btn" id="gs">Check</button></div><div class="fb" id="gf"></div>');
+var chk=function(){if($("gs").disabled)return;var r=$("gi").value.trim().toUpperCase()==Q[i].w;if(r)s++;$("gf").textContent=r?"✓ Correct!":"✗ It was "+Q[i].w;$("gs").disabled=true;i++;setTimeout(nx,1000)};$("gs").onclick=chk;$("gi").onkeydown=function(e){if(e.key=="Enter")chk()};$("gi").focus()}
+nx()}
+var EX=null;
+function cert(){var e=u.ex,d=new Date(e.t).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" font-family="Georgia,serif"><rect width="800" height="560" fill="#0b1118"/><rect x="18" y="18" width="764" height="524" fill="none" stroke="#d4a017" stroke-width="4"/><rect x="32" y="32" width="736" height="496" fill="none" stroke="#d4a017" stroke-opacity=".4" stroke-width="1.5"/><text x="400" y="112" text-anchor="middle" font-size="46" fill="#d4a017" letter-spacing="6">CERTIFICATE</text><text x="400" y="146" text-anchor="middle" font-size="18" fill="#9aa6b6" letter-spacing="4">OF COMPLETION</text><text x="400" y="216" text-anchor="middle" font-size="18" fill="#cfd6e0">This certifies that</text><text x="400" y="288" text-anchor="middle" font-size="54" fill="#ffffff" font-weight="bold">'+esc(me)+'</text><text x="400" y="338" text-anchor="middle" font-size="18" fill="#cfd6e0">has completed all '+M.length+' modules of</text><text x="400" y="384" text-anchor="middle" font-size="31" fill="#19e68c">Ethical Hacking from Zero</text><text x="400" y="424" text-anchor="middle" font-size="18" fill="#cfd6e0">with a final exam score of '+e.s+' / '+e.n+'</text><text x="70" y="498" font-size="16" fill="#9aa6b6">'+d+'</text><text x="730" y="498" text-anchor="end" font-size="16" fill="#9aa6b6">EHZ Academy · White Hat Master</text><text x="400" y="505" text-anchor="middle" font-size="38">🛡️</text></svg>'}
+function examBlock(){if(u.ex)return '<h3 style="text-align:left">🎓 Certificate</h3><div class="cert">'+cert()+'</div><div class="act" style="justify-content:center"><button class="btn" id="dl">⬇ Download certificate</button><button class="btn alt" id="ex">Retake exam</button></div>';
+return '<h3 style="text-align:left">🎓 Final exam</h3><div class="lab">12 random questions from the whole course. Get 9 right to pass and earn your certificate plus 🪙 300. No coins are lost for wrong answers.</div><div class="act" style="justify-content:center"><button class="btn" id="ex">Start final exam</button></div>'}
+async function dlCert(){try{var d=window.claude&&await claude.use("downloads");if(!d)throw 0;await d.save({filename:"EHZ-certificate-"+me+".svg",data:cert()});toast("✅ Certificate saved")}catch(e){toast("Download is not available here. Take a screenshot instead 📸")}}
+function startExam(){var P=[];QZ.forEach(function(m){m.forEach(function(q){P.push(q)})});P.sort(rnd);EX={q:P.slice(0,12),i:0,s:0};$("md").hidden=false;exq()}
+function exq(){var Q=EX.q[EX.i];$("md").innerHTML='<div class="mdc glass"><div class="mdh"><h2>🎓 Final exam</h2><small>Question '+(EX.i+1)+' / '+EX.q.length+' · pass with 9 correct</small></div><div class="bar"><i style="width:'+(EX.i/EX.q.length*100)+'%"></i></div><h2 class="qq">'+Q[0]+'</h2><div class="opts">'+[1,2,3].map(function(k){return '<button class="opt" data-x="'+(k-1)+'"><span class="ltr">'+"ABC"[k-1]+'</span><span>'+Q[k]+'</span></button>'}).join("")+'</div></div>';
+Array.prototype.forEach.call($("md").querySelectorAll(".opt"),function(b){b.onclick=function(){if(+b.dataset.x==Q[4])EX.s++;EX.i++;if(EX.i<EX.q.length)exq();else exend()}})}
+function exend(){var sc=EX.s,n=EX.q.length,pass=sc>=9,first=pass&&!u.ex;EX=null;if(first){u.ex={t:Date.now(),s:sc,n:n};u.coins+=300;u.st.earned+=300;persist();top_();burst(40);bump("gain")}
+$("md").innerHTML='<div class="mdc glass"><div class="res"><div class="trophy">'+(pass?"🎓":"📚")+'</div><h2>'+sc+' / '+n+'</h2><p class="mut">'+(pass?(first?"You passed! Certificate unlocked and +300 🪙.":"You passed again!"):"You need 9 correct answers to pass. Review the lessons and try again.")+'</p><div class="act" style="justify-content:center"><button class="btn" id="xo">'+(pass?"View certificate":"Close")+'</button>'+(pass?"":'<button class="btn alt" id="xr">Try again</button>')+'</div></div></div>';
+$("xo").onclick=function(){$("md").hidden=true;results()};if($("xr"))$("xr").onclick=startExam}
+$("lo").onclick=function(){try{localStorage.removeItem("ehz-session")}catch(e){}me=u=null;TUT=[];EX=null;$("md").hidden=true;$("tp").hidden=true;document.documentElement.style.setProperty("--a","#19e68c");ACC="#19e68c";$("app").hidden=true;$("auth").hidden=false};
+$("th").onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=d?"light":"dark"};
+var cv=$("rain"),cx=cv.getContext("2d"),dr=[];
+function sz(){cv.width=innerWidth;cv.height=innerHeight;dr=[];for(var i=0;i<Math.ceil(cv.width/18);i++)dr.push(Math.random()*40)}
+sz();addEventListener("resize",sz);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(function(){cx.globalCompositeOperation="destination-out";cx.fillStyle="rgba(0,0,0,.09)";cx.fillRect(0,0,cv.width,cv.height);cx.globalCompositeOperation="source-over";cx.fillStyle=ACC;cx.font="14px monospace";for(var i=0;i<dr.length;i++){cx.fillText(Math.random()>.5?"1":"0",i*18,dr[i]*18);if(dr[i]*18>cv.height&&Math.random()>.975)dr[i]=0;dr[i]++}},70);
+try{var s=localStorage.getItem("ehz-session");if(s&&users[s])start(s)}catch(e){}
+</script>
+</body>
+</html>
